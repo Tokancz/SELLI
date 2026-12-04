@@ -1,0 +1,107 @@
+/*
+ * Design tokeny SELLI (viz DesignHandoff, sekce Design tokeny).
+ * V komponentách používejte jen tyto proměnné, žádné natvrdo zapsané hodnoty.
+ */
+:root {
+  /* Barvy */
+  --color-primary: #1369a2;
+  --color-primary-hover: #0e5283;
+  --color-primary-soft: #e7f0f7;
+  --color-ink: #0f2233;
+  --color-ink-soft: #33475a;
+  --color-muted: #4e6070;
+  --color-night: #0b2f4a;
+  --color-night-line: #24486a;
+  --color-on-night: #b9ccdd;
+  --color-on-night-strong: #e6eef5;
+  --color-on-night-label: #9fb8ce;
+  --color-green: #2f6b50;
+  --color-warning: #8a5300;
+  --color-error: #a8281d;
+  --color-focus: #b86e0a;
+  --color-line: #d3e1ec;
+  --color-line-strong: #a9c3d7;
+  --color-line-soft: #e6e9ec;
+  --color-field-border: #7f93a5;
+  --color-paper: #f6f9fb;
+  --color-white: #fff;
+  --color-disabled-bg: #ecf1f5;
+  --color-disabled-fg: #5f7182;
+
+  /* Plochy stavů (štítky v administraci, upozornění) */
+  --color-error-soft: #fbe6e4;
+  --color-error-border: #e7b4ae;
+  --color-error-ink: #7a1d14;
+  --color-green-soft: #e4f2e8;
+  --color-warning-soft: #fbeeda;
+  --color-warning-ink: #7a4a00;
+  --color-neutral-soft: #eceef0;
+  --color-neutral-ink: #46505c;
+  --color-past-soft: #e6eaf2;
+  --color-past-ink: #34445e;
+  --color-webinar-soft: #e3eef8;
+  --color-webinar-ink: #1d4e89;
+  --color-on-primary-soft: #e8f1f8;
+
+  /* Písmo */
+  --font-serif: 'Literata Variable', Literata, Georgia, serif;
+  --font-sans: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+
+  --text-display: 600 3.75rem/4.125rem var(--font-serif); /* 60/66 */
+  --text-h1: 600 3rem/3.5rem var(--font-serif); /* 48/56 */
+  --text-h2: 600 2.25rem/2.75rem var(--font-serif); /* 36/44 */
+  --text-h3: 600 1.5rem/2rem var(--font-serif); /* 24/32 */
+  --text-h3-row: 600 1.375rem/1.8125rem var(--font-serif); /* 22/29 */
+  --text-date: 600 2.5rem/2.75rem var(--font-serif); /* 40/44 */
+  --text-lead: 400 1.3125rem/2.0625rem var(--font-sans); /* 21/33 */
+  --text-body: 400 1.125rem/1.75rem var(--font-sans); /* 18/28 */
+  --text-small: 400 1rem/1.5rem var(--font-sans); /* 16/24 */
+  --text-label: 700 1rem/1.375rem var(--font-sans); /* 16/22 */
+  --text-legal: 400 0.9375rem/1.4375rem var(--font-sans); /* 15/23, jen právní poznámky */
+
+  /* Mezery (mřížka 4 px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-section: 40px;
+
+  --container-max: 1200px;
+  --container-wide: 1280px;
+  --container-pad: 20px;
+  --measure: 34em;
+
+  /* Rohy */
+  --radius-field: 6px;
+  --radius-button: 8px;
+  --radius-panel: 10px;
+  --radius-panel-lg: 12px;
+  --radius-pill: 999px;
+
+  /* Stíny */
+  --shadow-overlay: 0 8px 24px rgba(15, 34, 51, 0.12);
+  --shadow-bar: 0 12px 40px rgba(15, 34, 51, 0.18);
+  --shadow-modal: 0 24px 64px rgba(15, 34, 51, 0.3);
+  --color-backdrop: rgba(15, 34, 51, 0.45);
+
+  /* Focus */
+  --focus-ring: 3px solid var(--color-focus);
+  --focus-offset: 2px;
+
+  /* Pohyb */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-menu: 160ms;
+  --dur-toast: 200ms;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --space-section: 80px;
+    --container-pad: 40px;
+  }
+}

@@ -1,0 +1,61 @@
+// https://nuxt.com/docs/api/configuration/nuxt-config
+export default defineNuxtConfig({
+  compatibilityDate: '2026-12-01',
+  devtools: { enabled: true },
+
+  modules: ['nuxt-auth-utils'],
+
+  css: [
+    // Písma hostujeme sami: Google Fonts z CDN by předávaly IP návštěvníků Googlu (GDPR).
+    '@fontsource-variable/literata/opsz.css',
+    '@fontsource/source-sans-3/400.css',
+    '@fontsource/source-sans-3/600.css',
+    '@fontsource/source-sans-3/700.css',
+    '~/assets/css/tokens.css',
+    '~/assets/css/base.css',
+  ],
+
+  app: {
+    head: {
+      htmlAttrs: { lang: 'cs' },
+      title: 'SELLI – Podpoříme Váš profesní růst',
+      titleTemplate: '%s',
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'theme-color', content: '#1369A2' },
+      ],
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/img/logo-selli.svg' }],
+    },
+  },
+
+  runtimeConfig: {
+    // Server-only. Přepíše se proměnnými NUXT_*, viz .env.example
+    dbPath: '.data/selli.sqlite',
+    mail: {
+      host: '',
+      port: 587,
+      secure: false,
+      user: '',
+      pass: '',
+      from: 'SELLI s.r.o. <firma@selli.cz>',
+      // kam chodí upozornění na nové rezervace a zprávy z kontaktního formuláře
+      notify: 'firma@selli.cz',
+    },
+    public: {
+      siteUrl: 'http://localhost:3000',
+      // Zda web používá i jiné než nezbytné cookies. Když false, cookie lišta se nezobrazí
+      // (viz handoff, sekce Legislativa). Analytika se načte jen po souhlasu.
+      cookieConsent: true,
+    },
+  },
+
+  typescript: {
+    strict: true,
+  },
+
+  nitro: {
+    experimental: {
+      tasks: true,
+    },
+  },
+})

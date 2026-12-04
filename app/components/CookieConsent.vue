@@ -13,6 +13,18 @@ onMounted(() => (mounted.value = true))
 
 const showBar = computed(() => config.public.cookieConsent && mounted.value && !decided.value && !settingsOpen.value)
 
+// Dokud je lišta vidět, odsadíme konec stránky o její výšku, aby nepřekrývala obsah natrvalo
+const bar = ref<HTMLElement | null>(null)
+watch(
+  [showBar, bar],
+  async () => {
+    if (!import.meta.client) return
+    await nextTick()
+    document.body.style.paddingBottom = showBar.value && bar.value ? `${bar.value.offsetHeight + 24}px` : ''
+  },
+  { flush: 'post' },
+)
+
 const draft = reactive({ analytics: false, marketing: false })
 watch(settingsOpen, (open) => {
   if (open) {
@@ -44,7 +56,7 @@ const alwaysOn = ref(true)
 <template>
   <div v-if="config.public.cookieConsent">
     <Transition name="bar">
-      <section v-if="showBar" class="cookie-bar" aria-labelledby="cookie-bar-title">
+      <section v-if="showBar" ref="bar" class="cookie-bar" aria-labelledby="cookie-bar-title">
         <div class="cookie-bar__text">
           <h2 id="cookie-bar-title" class="cookie-bar__title">Cookies na tomto webu</h2>
           <p>

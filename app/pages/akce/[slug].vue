@@ -155,14 +155,8 @@ useHead({
       </aside>
     </div>
 
-    <section id="rezervace" class="booking" aria-labelledby="rezervace-nadpis">
-      <h2 id="rezervace-nadpis" class="booking__title">{{ full ? 'Zájem o další termín' : 'Rezervace místa' }}</h2>
-      <!-- Rezervační formulář doplníme v dalším kroku -->
-      <p class="detail__text">
-        Online rezervaci právě připravujeme. Zatím volejte
-        <a :href="PRIMARY_PHONE.href">{{ PRIMARY_PHONE.label }}</a> nebo pište na
-        <a :href="`mailto:${SITE.email}`">{{ SITE.email }}</a>.
-      </p>
+    <section id="rezervace" class="booking">
+      <ReservationForm :event="event" :full="full" />
     </section>
   </div>
 </template>
@@ -332,10 +326,6 @@ useHead({
   scroll-margin-top: 16px;
 }
 
-.booking__title {
-  font: 600 1.625rem/2.125rem var(--font-serif);
-}
-
 @media (min-width: 768px) {
   .detail {
     padding-top: 40px;
@@ -380,10 +370,6 @@ useHead({
   .booking {
     padding: 40px;
     gap: 24px;
-  }
-
-  .booking__title {
-    font: 600 2rem/2.5rem var(--font-serif);
   }
 }
 

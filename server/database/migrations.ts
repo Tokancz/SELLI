@@ -97,4 +97,15 @@ export const MIGRATIONS: Array<{ id: number; name: string; sql: string }> = [
         ('poradenstvi', 'Poradenství', 'Poradíme s účetnictvím a pracovním právem, srozumitelně a bez zbytečných odborných výrazů.', 3);
     `,
   },
+  {
+    id: 2,
+    name: 'rezervace-token-a-souhlas',
+    sql: /* sql */ `
+      -- Náhodný token pro stránku „Rezervace přijata“ (číslo rezervace jde uhodnout, token ne)
+      ALTER TABLE reservations ADD COLUMN public_token TEXT;
+      CREATE UNIQUE INDEX reservations_token ON reservations (public_token);
+      -- Doklad o udělení marketingového souhlasu
+      ALTER TABLE reservations ADD COLUMN newsletter_consent_at TEXT;
+    `,
+  },
 ]

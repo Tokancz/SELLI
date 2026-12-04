@@ -10,7 +10,7 @@ export const SITE = {
   street: 'Masarykova 600',
   city: '438 01 Žatec',
   ico: '49096893',
-  dic: '[DIČ]',
+  dic: 'CZ49096893',
   register: 'Zapsáno v obchodním rejstříku vedeném Krajským soudem v Ústí nad Labem, oddíl C, vložka 5357',
   director: 'Ing. Ernest Illés',
   lecturer: 'Ing. Ernest Illés',

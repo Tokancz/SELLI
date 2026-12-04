@@ -21,6 +21,17 @@ const placeLong = computed(() => (event.value.place === null ? 'Online, odkaz po
 const typeWord = computed(() => (event.value.type === 'webinar' ? 'webinář' : 'kurz'))
 
 useHead({ title: () => event.value.title })
+
+/** „Rezervovat“ v kartě: plynule k formuláři a kurzor do prvního pole (bez animace při omezeném pohybu). */
+function goToForm(e: MouseEvent) {
+  const form = document.getElementById('rezervace')
+  if (!form) return
+  e.preventDefault()
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  form.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  history.replaceState(history.state, '', '#rezervace')
+  form.querySelector<HTMLElement>('input, select, textarea')?.focus({ preventScroll: true })
+}
 useSeoMeta({
   description: () => event.value.perex || `${EVENT_TYPES[event.value.type].label} ${event.value.title}`,
   robots: () => (isGone.value ? 'noindex' : undefined),
@@ -90,7 +101,7 @@ useHead({
       :items="[{ label: 'Úvod', to: '/' }, { label: 'Kurzy a webináře', to: '/akce' }, { label: event.title }]"
     />
 
-    <div class="detail__top">
+    <div class="detail__grid">
       <article class="detail__main">
         <div class="detail__head">
           <TypeLabel :type="event.type" class="detail__type" />
@@ -148,16 +159,16 @@ useHead({
           </b>
           <SeatTally :capacity="event.capacity" :taken="event.taken" size="lg" />
         </div>
-        <BaseButton href="#rezervace" size="lg" block>{{ full ? 'Zájem o další termín' : 'Rezervovat' }}</BaseButton>
+        <BaseButton href="#rezervace" size="lg" block @click="goToForm">{{ full ? 'Zájem o další termín' : 'Rezervovat' }}</BaseButton>
         <span class="legal-note summary__call">
           Dotaz? Volejte <a :href="PRIMARY_PHONE.href">{{ PRIMARY_PHONE.label }}</a>
         </span>
       </aside>
-    </div>
 
-    <section id="rezervace" class="booking">
-      <ReservationForm :event="event" :full="full" />
-    </section>
+      <section id="rezervace" class="booking">
+        <ReservationForm :event="event" :full="full" />
+      </section>
+    </div>
   </div>
 </template>
 
@@ -187,15 +198,13 @@ useHead({
   gap: 32px;
 }
 
-.detail__top {
+.detail__grid {
   display: flex;
-  flex-wrap: wrap;
-  gap: 32px 40px;
-  align-items: flex-start;
+  flex-direction: column;
+  gap: 32px;
 }
 
 .detail__main {
-  flex: 999 1 560px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -266,7 +275,6 @@ useHead({
 }
 
 .summary {
-  flex: 1 1 340px;
   background: var(--color-white);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-panel);
@@ -319,7 +327,7 @@ useHead({
   border: 1px solid var(--color-line);
   border-radius: var(--radius-panel-lg);
   padding: 32px 20px;
-  max-width: 820px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -370,6 +378,33 @@ useHead({
   .booking {
     padding: 40px;
     gap: 24px;
+  }
+}
+
+/* Desktop: popis a formulář vlevo, karta s cenou vpravo jede při posouvání s obsahem */
+@media (min-width: 1024px) {
+  .detail__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 40px 48px;
+    align-items: start;
+  }
+
+  .detail__main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .booking {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .summary {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 24px;
   }
 }
 

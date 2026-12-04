@@ -30,7 +30,7 @@ const steps = computed(() =>
 <template>
   <div class="container done">
     <div class="done__head">
-      <span class="done__icon"><IconCheck :size="34" :stroke-width="2.6" /></span>
+      <SuccessMark :size="64" />
       <h1 class="done__title">{{ isInterest ? 'Zájem jsme zapsali' : 'Rezervace přijata' }}</h1>
       <p class="lead">
         Děkujeme. Shrnutí jsme poslali na <b>{{ r.email }}</b>. Pokud e-mail do pár minut nedorazí, podívejte se do
@@ -103,16 +103,6 @@ const steps = computed(() =>
   align-items: flex-start;
 }
 
-.done__icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--color-green-soft);
-  color: var(--color-green);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
 .done__title {
   font: 700 2rem/2.5rem var(--font-serif);

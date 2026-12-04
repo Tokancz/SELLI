@@ -104,7 +104,7 @@ async function submit() {
 <template>
   <div class="inquiry">
     <div v-if="sent" class="inquiry__done" role="status">
-      <span class="inquiry__done-icon"><IconCheck :size="28" :stroke-width="2.6" /></span>
+      <SuccessMark :size="52" />
       <h2 ref="doneHeading" tabindex="-1" class="inquiry__title">Děkujeme, zprávu máme</h2>
       <p>
         Odpovíme co nejdříve na <b>{{ form.email }}</b>. Kdyby něco spěchalo, volejte
@@ -296,16 +296,6 @@ async function submit() {
   align-items: flex-start;
 }
 
-.inquiry__done-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--color-green-soft);
-  color: var(--color-green);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
 .trap {
   position: absolute;

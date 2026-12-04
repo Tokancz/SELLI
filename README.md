@@ -34,6 +34,13 @@ npm run typecheck
 | `scripts/` | `spravce.mjs` (účty do administrace), `zaloha.mjs` (záloha databáze) |
 | `deploy/` | Caddyfile a návod k nasazení |
 
+## Animace
+
+Pohyb řídí `app/composables/useMotion.ts` přes **anime.js** (načítá se líně, jen když je animace potřeba).
+Podle handoffu je jediný samovolný pohyb „zapsání“ obsazených míst v `SeatTally`; ostatní reaguje na akci
+uživatele (přeskládání termínů po změně filtru, fajfka po odeslání formuláře). S `prefers-reduced-motion`
+je vše hned v konečném stavu a anime.js se vůbec nenačte. Menu, modální okna a toasty používají CSS přechody.
+
 ## Nasazení
 
 Produkce běží na VPS v Dockeru (`Dockerfile`, `docker-compose.yml`, Caddy s HTTPS v `deploy/Caddyfile`).

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { EVENT_TYPES, type EventType } from '#shared/types/event'
+import type { ComponentPublicInstance } from 'vue'
 import type { FilterOption } from '~/components/FilterChips.vue'
 
 useHead({ title: 'Kurzy a webináře' })
@@ -36,6 +37,34 @@ const shown = computed(() =>
   filter.value === 'all' ? events.value : events.value.filter((e) => e.type === filter.value),
 )
 
+/*
+ * Po kliknutí na filtr se řádky plynule přeskládají (anime.js createLayout): zůstávající se posunou,
+ * nové se objeví. Reakce na akci uživatele, 200 ms; s omezeným pohybem se seznam jen přepne.
+ */
+const list = ref<ComponentPublicInstance | null>(null)
+type Layout = { record: () => unknown; animate: (params?: Record<string, unknown>) => unknown }
+let layout: Layout | null = null
+
+onMounted(async () => {
+  if (isMotionReduced()) return
+  const motion = await loadLayout()
+  const el = (list.value?.$el as HTMLElement | undefined)?.querySelector<HTMLElement>('.event-list__rows')
+  if (!motion || !el) return
+  const { createLayout, easeOut } = motion
+  layout = createLayout(el, { children: '.event-row', duration: 200, ease: easeOut }) as unknown as Layout
+})
+
+watch(filter, () => layout?.record(), { flush: 'pre' })
+watch(
+  filter,
+  () =>
+    layout?.animate({
+      enterFrom: { opacity: 0, y: 8 },
+      leaveTo: { opacity: 0 },
+    }),
+  { flush: 'post' },
+)
+
 const resultText = computed(() => {
   const n = shown.value.length
   if (n === 0) return ''
@@ -61,7 +90,7 @@ const resultText = computed(() => {
         <div class="listing__main">
           <h2 class="sr-only">Vypsané termíny</h2>
           <p class="listing__count" aria-live="polite">{{ resultText }}</p>
-          <EventList v-if="shown.length" :key="filter" :events="shown" bordered />
+          <EventList v-if="shown.length" ref="list" :events="shown" bordered />
           <EmptyState
             v-else
             title="Momentálně nejsou vypsané žádné termíny"

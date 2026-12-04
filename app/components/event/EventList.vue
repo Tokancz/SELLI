@@ -10,7 +10,10 @@ provideTallyReveal(root)
 
 <template>
   <div ref="root" class="event-list" :class="{ 'event-list--bordered': bordered }">
-    <EventRow v-for="(event, i) in events" :key="event.id" :event="event" :index="i" />
+    <!-- vnitřní obal bez odsazení: na něm běží plynulé přeskládání po změně filtru (anime.js createLayout) -->
+    <div class="event-list__rows">
+      <EventRow v-for="(event, i) in events" :key="event.id" :event="event" :index="i" />
+    </div>
   </div>
 </template>
 
@@ -19,6 +22,11 @@ provideTallyReveal(root)
   display: flex;
   flex-direction: column;
   background: var(--color-white);
+}
+
+.event-list__rows {
+  display: flex;
+  flex-direction: column;
 }
 
 .event-list--bordered {

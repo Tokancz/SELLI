@@ -1,3 +1,4 @@
+import { RESERVATION_STATUSES, type AdminReservation, type ReservationStatus, type ReservationStatusResult } from '#shared/types/admin'
 import type { FieldError } from '#shared/utils/validation'
 
 interface FetchErrorLike {
@@ -43,5 +44,32 @@ export function useAdmin() {
     return null
   }
 
-  return { counts, refreshCounts, handleError, toast }
+  /**
+   * Změní stav rezervace a oznámí výsledek včetně e-mailu zákazníkovi (posílá se při prvním potvrzení).
+   * Vrací aktualizovanou rezervaci, nebo null při chybě.
+   */
+  async function changeReservationStatus(r: Pick<AdminReservation, 'id' | 'number'>, status: ReservationStatus) {
+    try {
+      const result = await $fetch<ReservationStatusResult>(`/api/admin/reservations/${r.id}/status`, {
+        method: 'PUT',
+        body: { status },
+      })
+      if (result.mail === 'sent') {
+        toast.success(`Rezervace ${r.number} potvrzena, zákazníkovi odešel e-mail`)
+      } else if (result.mail === 'failed') {
+        toast.error(
+          `Rezervace ${r.number} je potvrzená, ale e-mail zákazníkovi se nepodařilo odeslat. Dejte mu prosím vědět sami.`,
+        )
+      } else {
+        toast.success(`Rezervace ${r.number}: ${RESERVATION_STATUSES[status].toLowerCase()}`)
+      }
+      refreshCounts()
+      return result.reservation
+    } catch (error) {
+      await handleError(error, 'Stav rezervace se nepodařilo změnit.')
+      return null
+    }
+  }
+
+  return { counts, refreshCounts, handleError, changeReservationStatus, toast }
 }

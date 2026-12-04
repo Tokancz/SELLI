@@ -11,7 +11,7 @@ import { hasErrors, type FormErrors } from '#shared/utils/validation'
 const props = defineProps<{ detail?: AdminEventDetail | null }>()
 const emit = defineEmits<{ saved: [event: CourseEvent]; changed: [] }>()
 
-const { handleError, toast, refreshCounts } = useAdmin()
+const { handleError, toast, changeReservationStatus } = useAdmin()
 const isNew = computed(() => !props.detail)
 const current = computed(() => props.detail?.event ?? null)
 
@@ -163,15 +163,8 @@ const bookings = computed(() => reservations.value.filter((r) => r.kind === 'rez
 const interests = computed(() => reservations.value.filter((r) => r.kind === 'zajem'))
 
 async function changeStatus(r: AdminReservation, status: ReservationStatus) {
-  try {
-    await $fetch(`/api/admin/reservations/${r.id}/status`, { method: 'PUT', body: { status } })
-    toast.success(`Rezervace ${r.number}: ${RESERVATION_STATUSES[status].toLowerCase()}`)
-    emit('changed')
-    refreshCounts()
-  } catch (error) {
-    await handleError(error, 'Stav rezervace se nepodařilo změnit.')
-    emit('changed')
-  }
+  await changeReservationStatus(r, status)
+  emit('changed')
 }
 
 const toAnonymize = ref<AdminReservation | null>(null)
@@ -333,6 +326,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload))
               <span v-if="r.company || r.billing" class="adm-sub">
                 {{ r.billing?.name ?? r.company }}<template v-if="r.ico">, IČO {{ r.ico }}</template>
               </span>
+              <span v-if="r.confirmationSentAt" class="adm-sub">✓ Potvrzení odesláno {{ formatDate(r.confirmationSentAt, false) }}</span>
               <span v-if="r.note" class="adm-sub res__note">„{{ r.note }}“</span>
               <div class="res__controls">
                 <label :for="`res-${r.id}`" class="sr-only">Stav rezervace: {{ r.name ?? r.number }}</label>
@@ -352,7 +346,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload))
               </div>
             </li>
           </ul>
-          <p class="adm-panel__note">Koš smaže jméno, e-mail, telefon, firmu a poznámku účastníka. Počet míst zůstane zachovaný.</p>
+          <p class="adm-panel__note">Při změně na „Potvrzená“ dostane zákazník e-mail (jen poprvé). Koš smaže jméno, e-mail, telefon, firmu a poznámku účastníka. Počet míst zůstane zachovaný.</p>
         </section>
         <p v-if="current && current.capacity && freeSeats(current) === 0" class="hint">Akce je plně obsazená, na webu se nabízí „Zájem o další termín“.</p>
       </div>

@@ -44,6 +44,14 @@ export interface AdminReservation {
   newsletter: boolean
   createdAt: string
   personalDataDeletedAt: string | null
+  /** kdy odešel zákazníkovi e-mail „Rezervace potvrzena“ */
+  confirmationSentAt: string | null
+}
+
+/** Výsledek změny stavu: e-mail zákazníkovi při potvrzení (sent), selhal (failed), nebo se neposílal (skipped) */
+export interface ReservationStatusResult {
+  reservation: AdminReservation
+  mail: 'sent' | 'failed' | 'skipped'
 }
 
 export interface AdminEventDetail {

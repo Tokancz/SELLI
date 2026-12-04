@@ -7,7 +7,7 @@ useSeoMeta({ title: 'Rezervace' })
 
 const route = useRoute()
 const router = useRouter()
-const { handleError, toast, refreshCounts } = useAdmin()
+const { handleError, toast, changeReservationStatus } = useAdmin()
 
 const filter = reactive({
   stav: typeof route.query.stav === 'string' ? route.query.stav : '',
@@ -48,15 +48,9 @@ const totalPersons = computed(() =>
 )
 
 async function changeStatus(r: AdminReservation, next: ReservationStatus) {
-  try {
-    const updated = await $fetch<AdminReservation>(`/api/admin/reservations/${r.id}/status`, { method: 'PUT', body: { status: next } })
-    Object.assign(r, updated)
-    toast.success(`Rezervace ${r.number}: ${RESERVATION_STATUSES[next].toLowerCase()}`)
-    refreshCounts()
-  } catch (error) {
-    await handleError(error, 'Stav rezervace se nepodařilo změnit.')
-    await refresh()
-  }
+  const updated = await changeReservationStatus(r, next)
+  if (updated) Object.assign(r, updated)
+  else await refresh()
 }
 
 const toAnonymize = ref<AdminReservation | null>(null)
@@ -166,6 +160,10 @@ const expanded = ref<number | null>(null)
                     </template>
                     <template v-else-if="r.ico"><dt>IČO</dt><dd>{{ r.ico }} <span class="muted">(v ARES nedohledáno)</span></dd></template>
                     <template v-if="r.note"><dt>Poznámka</dt><dd class="pre">{{ r.note }}</dd></template>
+                    <template v-if="r.kind === 'rezervace'">
+                      <dt>Potvrzení e-mailem</dt>
+                      <dd>{{ r.confirmationSentAt ? `odesláno ${formatDate(r.confirmationSentAt)} ${formatTime(r.confirmationSentAt)}` : 'zatím ne (odejde při změně na Potvrzená)' }}</dd>
+                    </template>
                     <dt>Novinky e-mailem</dt><dd>{{ r.newsletter ? 'ano, souhlas udělen' : 'ne' }}</dd>
                     <template v-if="r.personalDataDeletedAt"><dt>Osobní údaje</dt><dd>smazány {{ formatDate(r.personalDataDeletedAt) }}</dd></template>
                   </dl>

@@ -26,6 +26,7 @@ export interface ReservationRow {
   newsletter_consent_at: string | null
   personal_data_deleted_at: string | null
   public_token: string | null
+  confirmation_sent_at: string | null
   created_at: string
   updated_at: string
 }
@@ -108,6 +109,7 @@ function toAdmin(row: AdminRow): AdminReservation {
     newsletter: row.newsletter === 1,
     createdAt: row.created_at,
     personalDataDeletedAt: row.personal_data_deleted_at,
+    confirmationSentAt: row.confirmation_sent_at,
   }
 }
 
@@ -156,6 +158,10 @@ export function findAdminReservation(id: number): AdminReservation | null {
 
 export function setReservationStatus(id: number, status: ReservationStatus) {
   run('UPDATE reservations SET status = ?, updated_at = ? WHERE id = ?', status, nowIso(), id)
+}
+
+export function markConfirmationSent(id: number) {
+  run('UPDATE reservations SET confirmation_sent_at = ? WHERE id = ?', nowIso(), id)
 }
 
 /**

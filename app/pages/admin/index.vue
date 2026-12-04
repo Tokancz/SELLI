@@ -6,7 +6,7 @@ definePageMeta({ layout: 'admin', middleware: 'admin' })
 useSeoMeta({ title: 'Přehled' })
 
 const { user } = useUserSession()
-const { handleError, refreshCounts, toast } = useAdmin()
+const { changeReservationStatus } = useAdmin()
 const { data, refresh } = await useFetch<AdminOverview>('/api/admin/overview')
 
 const today = computed(() => {
@@ -42,15 +42,9 @@ function when(iso: string): string {
 const confirming = ref<number | null>(null)
 async function confirm(r: AdminReservation) {
   confirming.value = r.id
-  try {
-    await $fetch(`/api/admin/reservations/${r.id}/status`, { method: 'PUT', body: { status: 'potvrzena' } })
-    toast.success(`Rezervace ${r.number} potvrzena`)
-    await Promise.all([refresh(), refreshCounts()])
-  } catch (error) {
-    await handleError(error, 'Rezervaci se nepodařilo potvrdit. Zkuste to znovu.')
-  } finally {
-    confirming.value = null
-  }
+  await changeReservationStatus(r, 'potvrzena')
+  await refresh()
+  confirming.value = null
 }
 </script>
 
@@ -127,7 +121,10 @@ async function confirm(r: AdminReservation) {
 
       <section class="adm-panel" aria-labelledby="h-new">
         <div class="adm-panel__head">
-          <h2 id="h-new">Nové rezervace</h2>
+          <div>
+            <h2 id="h-new">Nové rezervace</h2>
+            <span class="adm-sub">Po potvrzení dostane zákazník e-mail „Rezervace potvrzena“.</span>
+          </div>
           <NuxtLink to="/admin/rezervace?stav=nova" class="strong-link">Všechny rezervace</NuxtLink>
         </div>
         <ul v-if="data.newReservations.length" class="res-list">

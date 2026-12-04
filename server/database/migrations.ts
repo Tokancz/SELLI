@@ -118,4 +118,12 @@ export const MIGRATIONS: Array<{ id: number; name: string; sql: string }> = [
       CREATE INDEX contact_messages_created ON contact_messages (created_at);
     `,
   },
+  {
+    id: 4,
+    name: 'potvrzeni-rezervace-emailem',
+    sql: /* sql */ `
+      -- Kdy odešel e-mail „Rezervace potvrzena“ (posílá se jen jednou, i když správce stav přepne víckrát)
+      ALTER TABLE reservations ADD COLUMN confirmation_sent_at TEXT;
+    `,
+  },
 ]

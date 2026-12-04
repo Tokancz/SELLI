@@ -141,3 +141,78 @@ export function reservationNotificationMail(d: ReservationMailData, siteUrl: str
     html: `<pre style="font-family:Arial,sans-serif;font-size:15px;line-height:22px;white-space:pre-wrap;">${esc(lines.join('\n'))}</pre>`,
   }
 }
+
+export interface ApprovedMailData {
+  number: string
+  persons: number
+  event: CourseEvent
+}
+
+/** „Rezervace potvrzena“ – posílá se, když správce v administraci rezervaci potvrdí */
+export function reservationApprovedMail(d: ApprovedMailData, siteUrl: string) {
+  const e = d.event
+  const online = e.place === null
+  const when = e.start ? formatDateTimeLong(e.start, e.end) : ''
+  const place = online ? 'Online (odkaz pošleme před začátkem)' : e.place!
+  const terms = `${siteUrl}/obchodni-podminky`
+  const subject = `Rezervace potvrzena: ${shortTitle(e.title)}${e.start ? `, ${formatDate(e.start)}` : ''}`
+  const total = e.priceCzk ? e.priceCzk * d.persons : null
+
+  const rows = [
+    row('Akce', esc(e.title)),
+    row('Termín', esc(when)),
+    row('Místo', esc(place)),
+    row('Počet osob', esc(d.persons)),
+    row('Cena', total !== null && d.persons > 1 ? `${esc(formatPrice(total))} (${esc(formatPrice(e.priceCzk))} za osobu)` : esc(formatPrice(e.priceCzk))),
+    row('Číslo rezervace', esc(d.number), true),
+  ]
+
+  const steps = [
+    'Fakturu se splatností vám pošleme v samostatném e-mailu.',
+    online ? 'Před začátkem vám pošleme odkaz pro připojení.' : 'Před začátkem vám pošleme pokyny, jak k nám trefit.',
+    online ? 'Připravte si počítač s internetem a program ÚČTO.' : 'Vezměte si s sebou notebook s programem ÚČTO, pokud ho máte.',
+  ]
+
+  const intro = `vaši rezervaci ${e.type === 'webinar' ? 'na webinář' : 'na kurz'} potvrzujeme. Místo máte jisté.`
+
+  const body = `
+<h1 style="margin:0 0 18px;font-family:${SERIF};font-size:26px;line-height:34px;color:${C.ink};">Dobrý den,</h1>
+<p style="margin:0 0 18px;">${esc(intro)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border:1px solid ${C.line};font-size:16px;line-height:24px;margin:0 0 18px;">
+${rows.join('\n')}
+</table>
+<p style="margin:0;"><b>Co bude dál</b></p>
+<ol style="margin:6px 0 18px;padding-left:22px;">${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+<p style="margin:0 0 18px;">Nemůžete přijít? Dejte nám vědět na ${link(PRIMARY_PHONE.href, PRIMARY_PHONE.label)} nebo odpovězte na tento e-mail. Platí ${link(terms, 'obchodní a storno podmínky')}.</p>
+<p style="margin:0;">Těšíme se na vás.<br><b>Tým SELLI</b></p>`
+
+  const text = [
+    'Dobrý den,',
+    '',
+    intro,
+    '',
+    `Akce: ${e.title}`,
+    when && `Termín: ${when}`,
+    `Místo: ${place}`,
+    `Počet osob: ${d.persons}`,
+    `Cena: ${total !== null && d.persons > 1 ? `${formatPrice(total)} (${formatPrice(e.priceCzk)} za osobu)` : formatPrice(e.priceCzk)}`,
+    `Číslo rezervace: ${d.number}`,
+    '',
+    'Co bude dál:',
+    ...steps.map((s, i) => `${i + 1}. ${s}`),
+    '',
+    `Storno nebo změna: ${PRIMARY_PHONE.label}, ${SITE.email}`,
+    `Obchodní a storno podmínky: ${terms}`,
+    '',
+    'Tým SELLI',
+    `${SITE.company}, ${SITE.street}, ${SITE.city}, IČO: ${SITE.ico}`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+
+  return {
+    subject,
+    html: emailLayout({ preheader: 'Místo máte jisté. Fakturu pošleme v samostatném e-mailu.', body, siteUrl }),
+    text,
+  }
+}

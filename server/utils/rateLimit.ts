@@ -6,7 +6,13 @@ import type { H3Event } from 'h3'
  */
 const hits = new Map<string, number[]>()
 
-export function assertRateLimit(event: H3Event, key: string, max = 5, windowMs = 10 * 60 * 1000) {
+export function assertRateLimit(
+  event: H3Event,
+  key: string,
+  max = 5,
+  windowMs = 10 * 60 * 1000,
+  message = 'Odeslali jste formulář už několikrát za sebou. Zkuste to za pár minut, nebo nám zavolejte.',
+) {
   const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'unknown'
   const id = `${key}:${ip}`
   const now = Date.now()
@@ -15,7 +21,7 @@ export function assertRateLimit(event: H3Event, key: string, max = 5, windowMs =
     throw createError({
       statusCode: 429,
       statusMessage: 'Příliš mnoho pokusů',
-      data: { message: 'Odeslali jste formulář už několikrát za sebou. Zkuste to za pár minut, nebo nám zavolejte.' },
+      data: { message },
     })
   }
   recent.push(now)

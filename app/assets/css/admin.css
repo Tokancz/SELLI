@@ -1,0 +1,193 @@
+/*
+ * Administrace: sdílené třídy pro panely, tabulky a štítky (prefix adm-).
+ * Načítá se jen v layoutu administrace.
+ */
+.adm-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.adm-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.adm-head__text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.adm-head h1 {
+  font: 600 1.75rem/2.25rem var(--font-serif);
+  overflow-wrap: anywhere;
+}
+
+.adm-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adm-crumbs {
+  font-size: 0.9375rem;
+  color: var(--color-muted);
+}
+
+.adm-panel {
+  background: var(--color-white);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+
+.adm-panel__head {
+  padding: 18px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.adm-panel__head h2 {
+  font: 600 1.375rem/1.875rem var(--font-serif);
+}
+
+.adm-panel__body {
+  padding: 20px;
+}
+
+.adm-panel__note {
+  margin: 0;
+  padding: 12px 20px 18px;
+  font: var(--text-legal);
+  color: var(--color-muted);
+  border-top: 1px solid var(--color-line-soft);
+}
+
+.adm-table-wrap {
+  overflow-x: auto;
+}
+
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.adm-table th {
+  font: 700 0.875rem/1.25rem var(--font-sans);
+  color: var(--color-muted);
+  text-align: left;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-line);
+  white-space: nowrap;
+}
+
+.adm-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-line-soft);
+  vertical-align: middle;
+}
+
+.adm-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.adm-table .num {
+  white-space: nowrap;
+}
+
+.adm-table .actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.adm-title-cell {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.adm-sub {
+  display: block;
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.adm-tag {
+  display: inline-block;
+  font: 700 0.875rem/1.25rem var(--font-sans);
+  border-radius: var(--radius-field);
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+.adm-tag--pill {
+  border-radius: var(--radius-pill);
+}
+
+.adm-tag--green {
+  background: var(--color-green-soft);
+  color: var(--color-green);
+}
+
+.adm-tag--neutral {
+  background: var(--color-neutral-soft);
+  color: var(--color-neutral-ink);
+}
+
+.adm-tag--warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning-ink);
+}
+
+.adm-tag--error {
+  background: var(--color-error-soft);
+  color: var(--color-error-ink);
+}
+
+.adm-tag--blue {
+  background: var(--color-webinar-soft);
+  color: var(--color-webinar-ink);
+}
+
+.adm-tag--past {
+  background: var(--color-past-soft);
+  color: var(--color-past-ink);
+}
+
+.adm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adm-empty {
+  padding: 28px 20px;
+  color: var(--color-muted);
+  border-top: 1px solid var(--color-line-soft);
+}
+
+.adm-select {
+  font: 400 1rem/1.5rem var(--font-sans);
+  color: var(--color-ink);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-field);
+  padding: 8px 10px;
+  min-height: 44px;
+  background: var(--color-white);
+}
+
+@media (min-width: 768px) {
+  .adm-head h1 {
+    font: 600 1.875rem/2.375rem var(--font-serif);
+  }
+}

@@ -38,7 +38,7 @@ useSeoMeta({ description: 'Jaké cookies web selli.cz používá a jak změnit s
                 <td><code>nuxt-session</code></td>
                 <td>Přihlášení do administrace. Návštěvníkům webu se nenastavuje.</td>
                 <td>Nezbytná</td>
-                <td>Do odhlášení, nejdéle 7 dní</td>
+                <td>Do odhlášení, nejdéle 12 hodin</td>
               </tr>
             </tbody>
           </table>

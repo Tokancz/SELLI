@@ -37,6 +37,14 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    // Přihlášení do administrace (nuxt-auth-utils): šifrovaná cookie nuxt-session, platí 12 hodin.
+    // Heslo k šifrování v NUXT_SESSION_PASSWORD (min. 32 znaků).
+    session: {
+      name: 'nuxt-session',
+      password: '',
+      maxAge: 60 * 60 * 12,
+      cookie: { sameSite: 'lax' },
+    },
     // Server-only. Přepíše se proměnnými NUXT_*, viz .env.example
     dbPath: '.data/selli.sqlite',
     mail: {

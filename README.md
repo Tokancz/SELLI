@@ -1,7 +1,7 @@
 # SELLI – web selli.cz
 
 Nový web SELLI s.r.o.: veřejná část s kurzy a rezervacemi a jednoduchá administrace.
-Zdroj návrhu: [DesignHandoff/](DesignHandoff/).
+Zdroj návrhu: design handoff (návrh na plátně Claude).
 
 ## Stack
 
@@ -27,10 +27,31 @@ npm run typecheck
 | --- | --- |
 | `app/assets/css/tokens.css` | Design tokeny (barvy, písmo, mezery) – v komponentách používat jen je |
 | `app/components/` | Sdílené komponenty (hlavička, patička, tlačítka, modal, cookie lišta…) |
-| `app/composables/` | `useCookieConsent`, `useToast`, `useFocusTrap` |
+| `app/composables/` | `useCookieConsent`, `useToast`, `useFocusTrap`, `useAdmin` |
 | `app/pages/` | Stránky (souborový routing) |
 | `shared/` | Kód sdílený klientem i serverem (údaje o firmě, navigace, typy) |
-| `server/` | API, databáze, e-maily |
+| `server/` | API (`api/admin/*` jen pro přihlášené), databáze, e-maily |
+| `scripts/spravce.mjs` | Zakládání účtů do administrace |
+
+## Administrace
+
+Na adrese `/admin` (přihlášení `/admin/prihlaseni`). Obsahuje přehled, akce (tabulka a editor),
+rezervace (stav, export CSV, smazání osobních údajů), poptávky z formulářů, aktuality a kategorie služeb.
+
+Účty se nezakládají přes web, ale příkazem na serveru:
+
+```bash
+node scripts/spravce.mjs pridat jana@selli.cz "Jana Nováková"   # založí účet / změní heslo (zeptá se na heslo)
+node scripts/spravce.mjs seznam
+node scripts/spravce.mjs smazat jana@selli.cz
+```
+
+Ve vývoji (`npm run dev`) se do prázdné databáze automaticky založí účet `spravce@selli.test`
+s heslem `selli-vyvoj-heslo`. V produkci tento účet nevzniká.
+
+Zabezpečení: hesla jsou uložená jako scrypt hash, přihlášení je šifrovaná cookie `nuxt-session` (12 hodin),
+max. 5 pokusů o přihlášení za 10 minut z jedné IP, všechna `/api/admin/*` ověřují přihlášení na serveru
+(`server/middleware/admin.ts`) a zapisující požadavky z cizí domény se odmítnou.
 
 ## Cookies a GDPR
 

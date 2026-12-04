@@ -1,4 +1,7 @@
 import type { CourseEvent, EventStatus, EventType, PublicAvailability } from '#shared/types/event'
+import type { EventData } from '#shared/utils/adminForms'
+import { slugify } from '#shared/utils/format'
+import type { Param } from '../utils/db'
 
 interface EventRow {
   id: number
@@ -84,4 +87,111 @@ export function publicAvailability(event: CourseEvent, now = nowIso()): PublicAv
   const endsAt = event.end ?? event.start
   if (event.status === 'probehlo' || !endsAt || endsAt <= now) return 'past'
   return event.taken >= event.capacity ? 'full' : 'open'
+}
+
+/* ---------- Administrace ---------- */
+
+export type AdminEventScope = 'nadchazejici' | 'probehle' | 'vse'
+
+/**
+ * Akce pro administraci. „Nadcházející“ = ještě neskončené + koncepty bez termínu,
+ * „Proběhlé“ = skončené (nejnovější první).
+ */
+export function listAdminEvents(scope: AdminEventScope, now = nowIso()): CourseEvent[] {
+  const where =
+    scope === 'nadchazejici'
+      ? `WHERE e.start_at IS NULL OR COALESCE(e.end_at, e.start_at) > ?`
+      : scope === 'probehle'
+        ? `WHERE e.start_at IS NOT NULL AND COALESCE(e.end_at, e.start_at) <= ?`
+        : `WHERE ? IS NOT NULL`
+  const order = scope === 'probehle' ? 'e.start_at DESC' : '(e.start_at IS NULL), e.start_at ASC'
+  return all<EventRow>(`${SELECT} ${where} ORDER BY ${order}, e.id DESC`, now).map(toEvent)
+}
+
+/** Unikátní slug pro URL (/akce/slug). Při shodě přidá -2, -3 … */
+function uniqueSlug(title: string, exceptId?: number): string {
+  const base = slugify(title) || 'akce'
+  let slug = base
+  for (let i = 2; get('SELECT 1 FROM events WHERE slug = ? AND id IS NOT ?', slug, exceptId ?? null); i++) {
+    slug = `${base}-${i}`
+  }
+  return slug
+}
+
+function dataParams(d: EventData): Param[] {
+  return [
+    d.title,
+    d.type,
+    d.start,
+    d.end,
+    d.place,
+    d.lecturer,
+    d.priceCzk,
+    d.capacity,
+    d.perex,
+    JSON.stringify(d.program),
+    d.audience,
+    d.status,
+    d.published ? 1 : 0,
+  ]
+}
+
+export function createEvent(d: EventData): number {
+  const now = nowIso()
+  const result = run(
+    `INSERT INTO events (title, type, start_at, end_at, place, lecturer, price_czk, capacity, perex, program, audience,
+       status, published, slug, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ...dataParams(d),
+    uniqueSlug(d.title),
+    now,
+    now,
+  )
+  return Number(result.lastInsertRowid)
+}
+
+/**
+ * Uloží změny. Slug (adresa stránky) se mění jen u akce, která ještě nebyla na webu vidět,
+ * aby nepřestaly fungovat rozeslané odkazy.
+ */
+export function updateEvent(id: number, d: EventData, wasPublic: boolean) {
+  const slugSql = wasPublic ? '' : ', slug = ?'
+  const slugParam: Param[] = wasPublic ? [] : [uniqueSlug(d.title, id)]
+  run(
+    `UPDATE events SET title = ?, type = ?, start_at = ?, end_at = ?, place = ?, lecturer = ?, price_czk = ?,
+       capacity = ?, perex = ?, program = ?, audience = ?, status = ?, published = ?, updated_at = ?${slugSql}
+     WHERE id = ?`,
+    ...dataParams(d),
+    nowIso(),
+    ...slugParam,
+    id,
+  )
+}
+
+export function setEventPublished(id: number, published: boolean) {
+  run('UPDATE events SET published = ?, updated_at = ? WHERE id = ?', published ? 1 : 0, nowIso(), id)
+}
+
+/** Kopie akce jako koncept bez termínu a bez rezervací */
+export function duplicateEvent(source: CourseEvent): number {
+  return createEvent({
+    title: source.title.length > 112 ? source.title : `${source.title} (kopie)`,
+    type: source.type,
+    lecturer: source.lecturer,
+    start: null,
+    end: null,
+    place: source.place,
+    priceCzk: source.priceCzk,
+    capacity: source.capacity,
+    perex: source.perex,
+    program: source.program,
+    audience: source.audience,
+    status: 'koncept',
+    published: false,
+  })
+}
+
+/** Smaže akci včetně rezervací (ON DELETE CASCADE) */
+export function deleteEvent(id: number) {
+  run('DELETE FROM events WHERE id = ?', id)
 }

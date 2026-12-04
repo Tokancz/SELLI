@@ -57,6 +57,26 @@ export default defineNuxtConfig({
     },
   },
 
+  // Staré adresy z Webnode → nové stránky (301, aby fungovaly záložky, odkazy z Googlu i ze starých e-mailů)
+  routeRules: Object.fromEntries(
+    Object.entries({
+      '/kurzy-ucto': '/akce',
+      '/webinar': '/akce',
+      '/sluzby': '/akce',
+      '/seminare2': '/akce',
+      '/kurzy-seminare-prednasky': '/akce',
+      '/prezencni-kurzy': '/akce',
+      '/firemni-vzdelavani': '/individualni-kurz',
+      '/rekvalifikace': '/o-nas',
+      '/nasi-lide': '/o-nas',
+      '/ucetnictvi': '/ucetni-sluzby',
+      '/l/program-vedeni-danove-evidence': '/ucetni-sluzby',
+    }).flatMap(([from, to]) => [
+      [from, { redirect: { to, statusCode: 301 } }],
+      [`${from}/**`, { redirect: { to, statusCode: 301 } }],
+    ]),
+  ),
+
   typescript: {
     strict: true,
   },

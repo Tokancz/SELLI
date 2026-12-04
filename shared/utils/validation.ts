@@ -126,19 +126,55 @@ export function validateReservation(
   return errors
 }
 
-export interface ContactInput {
+/** Typy poptávek z formulářů (kontakt, individuální kurz, účetní služby, poradenství) */
+export type InquiryKind = 'kontakt' | 'individualni-kurz' | 'ucetni-sluzby' | 'poradenstvi'
+
+export const INQUIRY_LABELS: Record<InquiryKind, string> = {
+  kontakt: 'Zpráva z kontaktního formuláře',
+  'individualni-kurz': 'Poptávka individuálního kurzu',
+  'ucetni-sluzby': 'Poptávka účetních služeb',
+  poradenstvi: 'Poptávka poradenství',
+}
+
+/** Témata individuálního kurzu (podle současné nabídky SELLI) */
+export const COURSE_TOPICS = [
+  'Základy programu ÚČTO',
+  'DPH a kontrolní hlášení',
+  'Bankovní výpisy',
+  'Mzdy a zaměstnanci',
+  'Kniha jízdy',
+  'GDPR a ÚČTO',
+  'Funkční klávesy a zrychlení práce',
+  'Pro pokročilé uživatele',
+] as const
+
+export const COURSE_PLACES = ['Online', 'U nás v Žatci', 'U vás ve firmě'] as const
+
+export interface InquiryInput {
+  kind: InquiryKind
   name: string
   email: string
   phone: string
+  company: string
   message: string
+  /** jen individuální kurz */
+  place: string
+  term: string
+  topics: string[]
   website?: string
 }
 
-export type ContactField = Exclude<keyof ContactInput, 'website'>
+export type InquiryField = 'name' | 'email' | 'phone' | 'company' | 'message' | 'place' | 'term' | 'topics'
 
-export function validateContact(input: ContactInput): FormErrors<ContactField> {
-  const errors: FormErrors<ContactField> = {}
-  if (!input.name.trim()) errors.name = { summary: 'Chybí jméno a příjmení', message: 'Vyplňte jméno a příjmení.' }
+export const MESSAGE_MAX = 3000
+
+export function validateInquiry(input: InquiryInput): FormErrors<InquiryField> {
+  const errors: FormErrors<InquiryField> = {}
+  if (!input.name.trim()) {
+    errors.name = { summary: 'Chybí jméno a příjmení', message: 'Vyplňte jméno a příjmení.' }
+  } else if (input.name.length > 120) {
+    errors.name = { summary: 'Jméno je příliš dlouhé', message: 'Jméno může mít nejvýš 120 znaků.' }
+  }
   if (!input.email.trim()) {
     errors.email = { summary: 'Chybí e-mail', message: 'Vyplňte e-mail, ať vám můžeme odpovědět.' }
   } else if (!isValidEmail(input.email)) {
@@ -147,10 +183,30 @@ export function validateContact(input: ContactInput): FormErrors<ContactField> {
   if (input.phone.trim() && !isValidPhone(input.phone)) {
     errors.phone = { summary: 'Telefon nemá správný tvar', message: 'Zadejte 9 číslic, např. 604 123 456.' }
   }
-  if (!input.message.trim()) {
-    errors.message = { summary: 'Chybí zpráva', message: 'Napište, s čím vám můžeme pomoct.' }
-  } else if (input.message.length > 3000) {
-    errors.message = { summary: 'Zpráva je příliš dlouhá', message: 'Zpráva může mít nejvýš 3000 znaků.' }
+  if (input.company.length > 200) {
+    errors.company = { summary: 'Název firmy je příliš dlouhý', message: 'Název firmy může mít nejvýš 200 znaků.' }
+  }
+  if (input.term.length > 200) {
+    errors.term = { summary: 'Termín je příliš dlouhý', message: 'Napište termín stručně, nejvýš 200 znaků.' }
+  }
+  if (input.place && !(COURSE_PLACES as readonly string[]).includes(input.place)) {
+    errors.place = { summary: 'Neplatné místo', message: 'Vyberte jedno z nabízených míst.' }
+  }
+  if (input.topics.some((t) => !(COURSE_TOPICS as readonly string[]).includes(t))) {
+    errors.topics = { summary: 'Neplatné téma', message: 'Vyberte témata z nabídky.' }
+  }
+
+  const needsMessage = input.kind !== 'individualni-kurz' || input.topics.length === 0
+  if (needsMessage && !input.message.trim()) {
+    errors.message =
+      input.kind === 'individualni-kurz'
+        ? { summary: 'Chybí témata kurzu', message: 'Vyberte aspoň jedno téma, nebo napište, co potřebujete.' }
+        : { summary: 'Chybí zpráva', message: 'Napište, s čím vám můžeme pomoct.' }
+  } else if (input.message.length > MESSAGE_MAX) {
+    errors.message = {
+      summary: 'Zpráva je příliš dlouhá',
+      message: `Zpráva může mít nejvýš ${MESSAGE_MAX} znaků (teď ${input.message.length}).`,
+    }
   }
   return errors
 }

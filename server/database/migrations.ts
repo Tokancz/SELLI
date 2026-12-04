@@ -108,4 +108,14 @@ export const MIGRATIONS: Array<{ id: number; name: string; sql: string }> = [
       ALTER TABLE reservations ADD COLUMN newsletter_consent_at TEXT;
     `,
   },
+  {
+    id: 3,
+    name: 'poptavky-podrobnosti',
+    sql: /* sql */ `
+      -- Poptávky z formulářů (kontakt, individuální kurz, účetní služby, poradenství)
+      ALTER TABLE contact_messages ADD COLUMN company TEXT;
+      ALTER TABLE contact_messages ADD COLUMN details TEXT;
+      CREATE INDEX contact_messages_created ON contact_messages (created_at);
+    `,
+  },
 ]

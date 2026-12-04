@@ -1,6 +1,7 @@
 /**
  * Společný obal e-mailů. E-mailové aplikace nepodporují flexbox ani externí CSS,
  * proto tabulky, inline styly a šířka 600 px. Literata → záloha Georgia.
+ * Logo se načítá z webu (public/img/logo-selli-email.png), takže e-maily potřebují správné NUXT_PUBLIC_SITE_URL.
  */
 import { SITE } from '#shared/utils/site'
 
@@ -32,6 +33,9 @@ export function link(href: string, label: string): string {
 
 export function emailLayout(opts: { preheader: string; body: string; siteUrl: string }): string {
   const privacy = `${opts.siteUrl}/ochrana-osobnich-udaju`
+  // PNG (SVG Gmail ani Outlook nezobrazí), 2× rozlišení pro ostré zobrazení; bílé na průhledném pozadí.
+  // Když klient obrázky blokuje, ukáže se alt „SELLI“ bílým písmem na modré hlavičce.
+  const logo = `${opts.siteUrl}/img/logo-selli-email.png`
   return `<!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -44,7 +48,9 @@ export function emailLayout(opts: { preheader: string; body: string; siteUrl: st
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.outer};">
 <tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;background:#ffffff;border-radius:10px;">
-<tr><td style="background:${C.primary};padding:22px 32px;border-radius:10px 10px 0 0;font-family:${SERIF};font-size:26px;line-height:32px;font-weight:bold;color:#ffffff;letter-spacing:1px;">SELLI</td></tr>
+<tr><td style="background:${C.primary};padding:22px 32px;border-radius:10px 10px 0 0;font-family:${SERIF};font-size:26px;line-height:32px;font-weight:bold;color:#ffffff;letter-spacing:1px;">
+<a href="${esc(opts.siteUrl)}" style="color:#ffffff;text-decoration:none;"><img src="${esc(logo)}" width="94" height="32" alt="SELLI" style="display:block;width:94px;height:32px;border:0;outline:none;color:#ffffff;font-family:${SERIF};font-size:20px;line-height:32px;font-weight:bold;"></a>
+</td></tr>
 <tr><td style="padding:32px;font-family:${SANS};font-size:17px;line-height:27px;color:${C.ink};">
 ${opts.body}
 </td></tr>

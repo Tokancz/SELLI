@@ -88,6 +88,7 @@ const year = new Date().getFullYear()
 }
 
 .site-footer__logo {
+  align-self: flex-start;
   height: 40px;
   width: auto;
   margin-bottom: 8px;

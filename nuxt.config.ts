@@ -5,6 +5,12 @@ export default defineNuxtConfig({
 
   modules: ['nuxt-auth-utils'],
 
+  // Komponenty se jmenují podle souboru (EventRow, SeatTally…), jen ikony mají předponu Icon.
+  components: [
+    { path: '~/components/icon', prefix: 'Icon' },
+    { path: '~/components', pathPrefix: false, ignore: ['icon/**'] },
+  ],
+
   css: [
     // Písma hostujeme sami: Google Fonts z CDN by předávaly IP návštěvníků Googlu (GDPR).
     '@fontsource-variable/literata/opsz.css',
@@ -25,6 +31,8 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#1369A2' },
       ],
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/img/logo-selli.svg' }],
+      // Třída .js hned při načtení: animace (SeatTally) se připraví jen tam, kde poběží JavaScript.
+      script: [{ innerHTML: "document.documentElement.classList.add('js')", tagPosition: 'head' }],
     },
   },
 

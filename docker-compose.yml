@@ -1,0 +1,36 @@
+# Produkční nasazení na VPS: web (Node) + Caddy (HTTPS z Let's Encrypt). Návod: deploy/NASAZENI.md
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NUXT_DB_PATH: /data/selli.sqlite
+    volumes:
+      # Databáze a zálohy leží na serveru ve složce ./data (vlastník uid 1000 = uživatel node v kontejneru)
+      - ./data:/data
+    # Port 3000 není vystavený ven, přístup jen přes Caddy
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-www.selli.cz}
+      REDIRECT_DOMAIN: ${REDIRECT_DOMAIN:-selli.cz}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

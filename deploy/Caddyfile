@@ -1,0 +1,29 @@
+# Caddy: HTTPS certifikát z Let's Encrypt se vystaví a obnovuje sám.
+# Přístupové logy jsou vypnuté (Caddy je bez direktivy `log` nevede) – neukládáme IP návštěvníků.
+{
+	email {$ACME_EMAIL}
+}
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+	}
+
+	# Písma a sestavené soubory mají v názvu hash → můžou se cachovat dlouho
+	@assets path /_nuxt/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	reverse_proxy web:3000
+}
+
+# selli.cz → https://www.selli.cz (hlavní adresa zůstává s www jako na Webnode, kvůli vyhledávačům)
+{$REDIRECT_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}

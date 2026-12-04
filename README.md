@@ -31,7 +31,18 @@ npm run typecheck
 | `app/pages/` | Stránky (souborový routing) |
 | `shared/` | Kód sdílený klientem i serverem (údaje o firmě, navigace, typy) |
 | `server/` | API (`api/admin/*` jen pro přihlášené), databáze, e-maily |
-| `scripts/spravce.mjs` | Zakládání účtů do administrace |
+| `scripts/` | `spravce.mjs` (účty do administrace), `zaloha.mjs` (záloha databáze) |
+| `deploy/` | Caddyfile a návod k nasazení |
+
+## Nasazení
+
+Produkce běží na VPS v Dockeru (`Dockerfile`, `docker-compose.yml`, Caddy s HTTPS v `deploy/Caddyfile`).
+Celý postup včetně přepnutí domény z Webnode a záloh: [deploy/NASAZENI.md](deploy/NASAZENI.md).
+
+```bash
+npm run build && node .output/server/index.mjs   # produkční build lokálně
+node scripts/zaloha.mjs                          # záloha databáze (VACUUM INTO, kontrola integrity)
+```
 
 ## Administrace
 
